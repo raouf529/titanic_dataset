@@ -1,0 +1,9 @@
+{
+    "optimal_threshold": 0.5429925942656506,
+    "metrics_at_threshold": {
+        "precision": 0.8947368421052632,
+        "recall": 0.8947368421052632,
+        "f1_score": 0.8947368421052632
+    },
+    "dataset_info": "Titanic survival prediction"
+}
