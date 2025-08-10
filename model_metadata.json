@@ -1,5 +1,5 @@
 {
-    "optimal_threshold": 0.5429925942656506,
+    "optimal_threshold": 0.614892823704397,
     "metrics_at_threshold": {
         "precision": 0.8947368421052632,
         "recall": 0.8947368421052632,
