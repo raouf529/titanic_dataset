@@ -36,18 +36,18 @@ Final model:
     i choose logistic regression since it performed better in terms of accuracy and interpretability compared to other models, and more balance between precision and recall.
 
 threshold:
-    to make precision and recall more balanced, a threshold of 0.61 was used for classification.
+    to make precision and recall more balanced, a threshold of 0.65 was used for classification.
 
 Evaluation:
     - Cross-validation was used to ensure the model's robustness, and compare with other models.(accuracy, f1-score, precision, recall, roc_auc)(after hyperparameter tuning)
-        - Logistic Regression: 0.84, 0.79, 0.81, 0.77, 0.88 
+        - Logistic Regression: 0.84, 0.77, 0.79, 0.77, 0.88 
         - Random Forest: 0.84, 0.78, 0.83, 0.73, 0.86
     - Model performance was evaluated using precision, recall, and F1-score, roc_auc.
     - Confusion matrix and ROC curve were plotted for better understanding of model performance.
 
 Final model:
-    Logistic Regression with balanced class weights and a threshold of 0.61 for classification.
-    The model achieved an F1-score of 0.89, precision of 0.89, recall of 0.89, and ROC AUC of 0.95.
+    Logistic Regression with balanced class weights and a threshold of 0.65 for classification.
+    The model achieved an F1-score of 0.89, precision of 0.87, recall of 0.88, and ROC AUC of 0.95.
 
 Saved Models:
     - Logistic Regression model was saved using Joblib for future predictions.
