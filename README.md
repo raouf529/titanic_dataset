@@ -1,88 +1,51 @@
-Titanic survived prediction:
-This project builds a machine learning model to predict if the person survived from titanic disaster
-using titanic dataset.
+# Titanic Survival Prediction
 
-Dataset
-Source: titanic Kaggle Dataset
-11 features including:
-    Passenger Class, Sex, Age, Siblings/Spouses Aboard, Parents/Children Aboard, Fare, etc.
-Time Period: 1912 (Titanic disaster)
-Tools & Libraries
-Python 3
-Scikit-Learn
-Pandas, NumPy
-Matplotlib / Seaborn
-Joblib
-Modeling Process
+## Overview
+Predict whether a passenger survived the Titanic disaster using machine learning.
 
-Preprocessing Pipeline:
-for linear models:
-Imputation of missing values
-    Feature scaling
-    log transformation for skewed features
-    One-hot encoding for categorical features
-    add some features(e.g. family size, age groups)
-    drop some features (e.g. PassengerId, cabin)
-    Model Selection: -linear models: logistic regression, SGDClassifier
-    Hyperparameter tuning using GridSearchCV
+## Dataset
+- Source: [Kaggle Titanic Dataset](https://www.kaggle.com/c/titanic)
+- 11 features including Passenger Class, Sex, Age, Siblings/Spouses, Parents/Children, Fare, etc.
 
-for RandomForestClassifier:
-    no feature scaling, log transformation
-    One-hot encoding for categorical features
-    add two features (e.g. title, has cabin)
-    Hyperparameter tuning using GridSearchCV
+## Tools & Libraries
+Python 3, Scikit-Learn, Pandas, NumPy, Matplotlib, Seaborn, Joblib
 
-Final model:
-    i choose logistic regression since it performed better in terms of accuracy and interpretability compared to other models, and more balance between precision and recall.
+## Preprocessing
+### For Linear Models
+- Imputation:
+  - Numeric: Median
+  - Categorical: Most frequent
+- Scaling: StandardScaler
+- Log transformation: `Fare`, `Age` (due to skewness > 1)
+- One-hot encoding for categorical variables
+- Added features: `family_size`, `age_group`
+- Dropped: `PassengerId`, `Cabin`
 
-threshold:
-    to make precision and recall more balanced, a threshold of 0.65 was used for classification.
+### For RandomForestClassifier
+- No scaling/log transform
+- One-hot encoding
+- Added: `Title`, `Has_Cabin`
 
-Evaluation:
-    - Cross-validation was used to ensure the model's robustness, and compare with other models.(accuracy, f1-score, precision, recall, roc_auc)(after hyperparameter tuning)
-        - Logistic Regression: 0.84, 0.77, 0.79, 0.77, 0.88 
-        - Random Forest: 0.84, 0.78, 0.83, 0.73, 0.86
-    - Model performance was evaluated using precision, recall, and F1-score, roc_auc.
-    - Confusion matrix and ROC curve were plotted for better understanding of model performance.
+## Model Selection & Hyperparameter Tuning
+- Logistic Regression, SGDClassifier, RandomForestClassifier
+- GridSearchCV with 5-fold cross-validation
 
-Final model:
-    Logistic Regression with balanced class weights and a threshold of 0.65 for classification.
-    The model achieved an F1-score of 0.89, precision of 0.87, recall of 0.88, and ROC AUC of 0.95.
+## Evaluation
+| Model | Accuracy | F1 | Precision | Recall | ROC AUC |
+|-------|----------|----|-----------|--------|---------|
+| Logistic Regression | 0.84 | 0.77 | 0.79 | 0.77 | 0.88 |
+| Random Forest | 0.84 | 0.78 | 0.83 | 0.73 | 0.86 |
 
-Saved Models:
-    - Logistic Regression model was saved using Joblib for future predictions.
-    - Random Forest model was also saved for comparison purposes.
-    - Both models can be loaded and used for making predictions on new data.
+Threshold tuning: Optimal at 0.65 → Balanced precision/recall.
 
-Usage
-    To use the saved model for predictions on new data:
+## Usage
+```python
+import joblib, json, pandas as pd
 
-    1. Load the saved model and threshold.
-    2. Preprocess your new data using the same pipeline as during training.
-    3. Use the model to predict probabilities.
-    4. Apply the threshold to get final predictions.
+model = joblib.load('titanic_survival_model.pkl')
+with open('model_metadata.json') as f:
+    threshold = json.load(f)['optimal_threshold']
 
-    ```python
-    import joblib
-    import json
-    import pandas as pd
-
-    # Load the trained model
-    model = joblib.load('titanic_survival_model.pkl')
-
-    # Load the threshold value
-    with open('model_metadata.json', 'r') as f:
-        metadata = json.load(f)
-    threshold = metadata['optimal_threshold']
-
-    # Preprocess your new data (replace with your actual preprocessing steps)
-    # new_data = preprocess_function(raw_new_data)
-
-    # Predict probabilities
-    probabilities = model.predict_proba(new_data)[:, 1]
-
-    # Apply threshold to get binary predictions
-    predictions = (probabilities >= threshold).astype(int)
-    ```
-
-    Replace `new_data` with your preprocessed DataFrame. Make sure to use the same preprocessing steps as during training.
+# Preprocess new data (see `preprocessing.py`)
+probabilities = model.predict_proba(new_data)[:, 1]
+predictions = (probabilities >= threshold).astype(int)
