@@ -7,45 +7,27 @@ Predict whether a passenger survived the Titanic disaster using machine learning
 - Source: [Kaggle Titanic Dataset](https://www.kaggle.com/c/titanic)
 - 11 features including Passenger Class, Sex, Age, Siblings/Spouses, Parents/Children, Fare, etc.
 
-## Tools & Libraries
-Python 3, Scikit-Learn, Pandas, NumPy, Matplotlib, Seaborn, Joblib
+## features engineering and missing values handling:
+- Created new feature "family_size" by combining "SibSp" and "Parch".
+- extract title from name and create new feature "title"
+- Imputed missing values in "Age" using median age based on "title"
+- Imputed missing values in "Fare" using median
+- Imputed missing values in "Embarked" using mode
+- extract first letter of "Cabin" and create new feature "cabin_letter" , then impute missing values with "N", and add missing flag "cabin_missing" and delete "Cabin" column
+- create "Age-bin" feature by binning "Age" into 5 equal-width bins, which improve model performance although it is correlated to "Age" feature
+- replace "Ticket" by occurence of each ticket
+- One hot encode categorical features
+- Scale numerical features using StandardScaler for logistic regression
 
-## Preprocessing
-### For Linear Models
-- Imputation:
-  - Numeric: Median
-  - Categorical: Most frequent
-- Scaling: StandardScaler
-- Log transformation: `Fare`, `Age` (due to skewness > 1)
-- One-hot encoding for categorical variables
-- Added features: `family_size`, `age_group`
-- Dropped: `PassengerId`, `Cabin`
+## Models and Evaluation
+- using cross-validation to evaluate models on training set, and then select the best model to make predictions on test set and submit to kaggle
+- check accuracy, precision, recall anf F1 score for each model
+- Evaluated models: Decision Tree, Random Forest, AdaBoosting,  Gradient Boosting, XGBoosting, Logistic Regression and Stacking
+- Fine tuned Gradient Boosting and Logistic Regression using Grid Search
+- Best model in training set is Gradient Boosting, but best model in test set is Logistic Regression, which achieve 0.7799 accuracy in kaggle, and it is the best score among all my models, although it is not the best model in training set, which shows that it has better generalization ability than other models.
 
-### For RandomForestClassifier
-- No scaling/log transform
-- One-hot encoding
-- Added: `Title`, `Has_Cabin`
+## possible improvements:
+- try more models like SVM, KNN, etc.
+- try more feature engineering techniques like feature selection, feature extraction, etc.
+- try more hyperparameter for tree based models and stacking model
 
-## Model Selection & Hyperparameter Tuning
-- Logistic Regression, SGDClassifier, RandomForestClassifier
-- GridSearchCV with 5-fold cross-validation
-
-## Evaluation
-| Model | Accuracy | F1 | Precision | Recall | ROC AUC |
-|-------|----------|----|-----------|--------|---------|
-| Logistic Regression | 0.84 | 0.77 | 0.79 | 0.77 | 0.88 |
-| Random Forest | 0.84 | 0.78 | 0.83 | 0.73 | 0.86 |
-
-Threshold tuning: Optimal at 0.65 → Balanced precision/recall.
-
-## Usage
-```python
-import joblib, json, pandas as pd
-
-model = joblib.load('titanic_survival_model.pkl')
-with open('model_metadata.json') as f:
-    threshold = json.load(f)['optimal_threshold']
-
-# Preprocess new data (see `preprocessing.py`)
-probabilities = model.predict_proba(new_data)[:, 1]
-predictions = (probabilities >= threshold).astype(int)
